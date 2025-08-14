@@ -1,0 +1,90 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบแจ้งซ่อม</title>
+</head>
+
+<body>
+  <!--แบบฟอร์ม-->
+  <div class="container">
+    <form id="myForm" onsubmit="submitForm(this)">
+      <div class="col-md-12 mx-auto">
+        <div class="row">
+          <div class="col-md-6 mb-2" style="display:none">
+            <label><i class="fa-solid fa-caret-right"></i> ไอดี</label>
+            <input type="text" class="form-control" id="numid" name="numid" >
+            <input type="text" class="form-control" id="date">
+            <input id="pic" >
+          </div>
+          <div class="col-md-12 mb-2">
+            <label><i class="fa-solid fa-circle-user"></i> ชื่อผู้แจ้ง</label>
+            <input type="text" class="form-control" id="fname" name="fname" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label><i class="fa-solid fa-list"></i> รายการ</label>
+            <input type="text" class="form-control" id="subject" name="subject" required>
+          </div>
+          <div class="col-md-6 mb-2">
+            <label><i class="fa-solid fa-book-open"></i> รายละเอียด</label>
+            <input type="text" class="form-control" id="details" name="details" required>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6 mb-2">
+            <label><i class="fa-solid fa-envelope"></i> อีเมล์</label>
+            <input type="email" class="form-control" id="email" name="email" required>
+          </div>
+          <div class="col-md-6 mb-2">
+            <label><i class="fa-solid fa-mobile-screen"></i> เบอร์โทรศัพท์</label>
+            <input type="tel" class="form-control" id="phone" name="phone" minlength="10" maxlength="10" pattern="[0]{1}[0-9]{9}">
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-12 mb-2" id="colstatus" style="display:none">
+            <label><i class="fa-solid fa-screwdriver-wrench"></i> สถานะ</label>
+            <select style="color:red" class="form-select" id="status" name="status" required>
+            <option value="รอซ่อม">รอซ่อม</option>
+            <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+          </select>
+          </div>
+          <div class="col-md-12 mb-2" id="colfile">
+            <label style="color:red"><b><i class="fa-regular fa-image"></i> ภาพอุปกรณ์</b></label>
+            <input type="file" class="form-control"  id="file" name="myFile" accept="image/*">
+          </div>
+          <center><img class="form-control-file p-2" style="max-width: 160px; margin: 0px auto; display: none; border: 0px solid #555;" src="" id="img" alt="form phone">
+          </center>
+
+           <div class="col-md-12 mb-2" id="colfile2" style="display:none">
+            <label style="color:red"><b><i class="fa-regular fa-image"></i> ภาพหลังซ่อม</b></label>
+            <input type="file" class="form-control"  id="file2" name="myFile2" accept="image/*">
+          </div>
+          </div>
+          <center><img class="form-control-file p-2" style="max-width: 160px; margin: 0px auto; display: none; border: 0px solid #555;" src="" id="img2" alt="form phone">
+          </center>
+        
+        <div class="col-md-12 mb-2">
+         <button type="submit" class="btn bg-primary text-white w-100" id="add"><i class="fas fa-user-cog"></i> บันทึกข้อมูล</button>
+          <button class="btn bg-primary text-white w-100" type="button" id="add2" disabled style="display:none">
+  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" ></span>
+ กำลังบันทึก...
+</button>
+          <button id="update" class="btn btn-success w-100" style="display:none"><i class="fas fa-edit"></i> บันทึกสถานะ</button>
+          <button class="btn btn-success w-100" type="button" id="update2" disabled style="display:none">
+  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" ></span>
+ กำลังบันทึก..
+</button> 
+        </div>
+      </div>
+    </form>
+  </div>
+</body>
+
+</html>

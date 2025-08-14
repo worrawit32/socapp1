@@ -1,0 +1,72 @@
+﻿  <script>
+  google.script.run.withSuccessHandler(showData3).getData3();
+
+  function showData3(dataArray){
+    $(document).ready(function(){
+ 
+   $('#data-table3').DataTable({
+        
+        // ข้อมูล
+        data: dataArray.slice(1),
+      
+        // หัวคอลัมภ์
+        columns: [
+          { title: "ไอดี","width": "5%","className": "dt-center", "targets": "_all"},
+          { title: "ชื่อผู้แจ้ง"},
+          { title: "สถานะ"},         
+          { title: "รายการ"},
+          { title: "รายละเอียด"}, 
+          { title: "อีเมล์"}, 
+          { title: "เบอร์โทร"},
+          { title: "วันที่แจ้ง"}, 
+          ],
+
+   responsive: {
+            details: {
+                display: $.fn.dataTable.Responsive.display.modal( {
+                    header: function ( row ) {
+                        var data = row.data();
+                        return 'ผู้แจ้ง '+data[1];
+                    }
+                } ),
+                renderer: $.fn.dataTable.Responsive.renderer.tableAll()
+            }
+        },
+
+   'rowCallback': function(row, data, index){
+        if(data[2].toUpperCase() == 'รอซ่อม'){
+        $(row).find('td:eq(2)').html('<i class="fa-solid fa-circle-xmark text-danger"></i>' +' <span style="color:red" >รอซ่อม</span>');
+    }
+  },
+        // กำหนดเมนูแสดงจำนวนแถว
+      lengthMenu: [
+          [5, 10, 25, 50, 100, -1 ],
+          ['5', '10', '25', '50','100', 'ทั้งหมด' ]
+      ],
+
+      // การจัดเรียงลำดับของข้อมูลในคอลัมภ์ asc = น้อยไปหามาก desc = มากไปหาน้อย
+      order: [[0, "desc"]],
+      destroy: true,
+
+//ภาษาไทย
+      language: {
+      sProcessing: "กำลังดำเนินการ...",
+      sLengthMenu: "_MENU_ ",
+      sZeroRecords: "ไม่พบข้อมูล",
+      sInfo: '<i class="fas fa-angle-double-left"></i> _START_ ถึง _END_ จาก _TOTAL_ <i class="fas fa-angle-double-right"></i>',
+      sInfoEmpty: "แสดง 0 ถึง 0 จาก 0 แถว",
+      sInfoFiltered: "(กรองข้อมูล _MAX_ ทุกแถว)",
+      sInfoPostFix: "",
+      sSearch: '<i class="fas fa-search" fa-2x></i> ค้นหา:',
+      sUrl: "",
+      oPaginate: {
+        sFirst: "หน้าแรก",
+        sPrevious: '<i class="fas fa-chevron-left fa-lg" ></i>',
+        sNext: '<i class="fas fa-chevron-right fa-lg"></i>',
+        sLast: "หน้าสุดท้าย"
+        }, 
+       },
+      });   
+    });
+   }
+</script>

@@ -1,0 +1,646 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://cdn.datatables.net/1.11.5/css/jquery.dataTables.min.css" rel="stylesheet" type="text/css">
+  <link href="https://cdn.datatables.net/responsive/2.2.9/css/responsive.dataTables.min.css" rel="stylesheet"
+    type="text/css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.2.1/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet"
+    integrity="sha384-1BmE4kWBq78iYhFldvKuhfTAU6auU8tT94WrHftjDbrCEXSU1oBoqyl2QvZ6jIW3" crossorigin="anonymous">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css"
+    integrity="sha512-KfkfwYDsLkIlwQp6LFnl8zNdLGxu9YAA1QvwINks4PhcElQSvqcyVLLD9aMhXd13uQjoXtEKNosOWaZqXgel0g=="
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"
+    integrity="sha512-894YE6QWD5I59HgZOGReFYm4dnWc1Qt5NtvYSaNcOP+u1T9qYdvdihz0PPSiiqn/+/3e7Jo4EaG7TubfWGUrMQ=="
+    crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+
+   <!--  sweetalert Toast วิ่งยินดีต้อนรับตัวแสดงเข้าระบบ  -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.all.min.js"></script>
+    <!-- <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11.7.3/dist/sweetalert2.min.css" rel="stylesheet"> -->
+
+  <title>ระบบแจ้งซ่อม</title>
+  <?!= HtmlService.createHtmlOutputFromFile('css').getContent() ?>
+  <?!= HtmlService.createHtmlOutputFromFile('DataTable').getContent() ?>
+  <?!= HtmlService.createHtmlOutputFromFile('DataTable2').getContent() ?>
+  <?!= HtmlService.createHtmlOutputFromFile('DataTable3').getContent() ?>
+  <?!= HtmlService.createHtmlOutputFromFile('DataTable4').getContent() ?>
+</head>
+
+<body>
+  <!--Loading-->
+  <div id="loading" class="d-flex justify-content-center  align-items-center invisible">
+    <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+
+  <!--Socialmedia ติดต่อฉุกเฉิน -->
+  <div class="fab-container">
+    <div class="fab fab-icon-holder">
+      <i class="fas fa-plus"></i>
+    </div>
+    <ul class="fab-options">
+      <li>
+  <span type="button" class="fab-label" data-bs-toggle="modal" data-bs-target="#myModal">
+   ติดต่อไลน์ฉุกเฉิน
+  </span>
+        <div> 
+          <a href="#myModal" data-toggle="modal"><i class="far fa-comments" style="font-size:50px;color:red"></i></a>
+        </div>
+      </li>
+      <li>
+        <span class="fab-label">วิธีใช้งาน</span>
+        <div class="fab-icon-holder">
+          <a target="_blank" href="<?!= youtube ?>"><i class="fa-brands fa-youtube"></i></a>
+        </div>
+      </li>
+      <li>
+        <span class="fab-label">สนทนา</span>
+        <div class="fab-icon-holder">
+          <a target="_blank" href="<?!= facebook ?>"><i class="fa-brands fa-facebook"></i></a>
+        </div>
+      </li>
+    </ul>
+  </div>
+<!--จบ Socialmedia ติดต่อฉุกเฉิน -->
+
+  <!-- <div id="loading" class="d-flex justify-content-center  align-items-center invisible">
+    <div class="spinner-border" style="width: 3rem; height: 3rem;" role="status">
+    </div>
+  </div> -->
+
+  <section>
+    <div class="d-flex" id="wrapper">
+      <!-- Sidebar -->
+      <div class="bg-white shadow border" id="sidebar-wrapper">
+        <div class="sidebar-heading text-center py-4 primary-text fs-4 fw-bold text-uppercase border-bottom">
+          <img src="https://lh3.googleusercontent.com/d/1U0hCz7N4N-BNCluQBbulmc2LSy4Jyu0M" height="180px"></img>
+          <h3>ติดตามงาน</H3>
+          <p class="round3"id="MyClockDisplay" class="clock text-dark mt-1 ml-1" onload="showTime()"></p>
+        </div>
+        <div class="list-group list-group-flush my-3" id="v-pills-tab">
+
+          <a class="nav-link px-3 active" onclick="home()">
+            <span><i class="fa-solid fa-caret-right"></i> หน้าหลัก</span></a>
+          <a class="nav-link px-3 active" onclick="form()">
+            <span><i class="fa-solid fa-caret-right"></i> แบบฟอร์มแจ้งซ่อม</span></a>
+          <!--dropdown-->
+          <div class="dropdown">
+            <a class="list-group-item list-group-item-action bg-transparent second-text fw-bold dropdown-toggle"
+              role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="fa-solid fa-list me-2"></i>ฐานข้อมูลงาน
+            </a>
+            <ul class="dropdown-menu ms-4" aria-labelledby="dropdownMenuLink">
+              <li><a class="nav-link px-3 active" onclick="p1()">
+                  <span><i class="fa-solid fa-caret-right"></i> รายการทั้งหมด</span></a></li>
+              <li><a class="nav-link px-3 active" onclick="p2()">
+                  <span><i class="fa-solid fa-caret-right"></i> ดำเนินการแล้ว</span></a></li>
+              <li><a class="nav-link px-3 active" onclick="p3()">
+                  <span><i class="fa-solid fa-caret-right"></i> รอซ่อม</span></a></li>
+            </ul>
+          </div>
+          <!--end dropdown-->
+          <a class="nav-link px-3 active" onclick="p4()">
+            <span><i class="fa-solid fa-caret-right"></i> โทรศัพท์มือถือบุคลากร</span></a>
+          <div class="sidebar-heading text-Left py-4 primary-text fs-4 fw-bold text-uppercase border-bottom">
+            <img src="https://lh3.googleusercontent.com/d/1-_EgXsMP26yJ65WZQiemG38xoMRR5Q5B" height="120px"></img>
+            <h5>สายด่วน "ติดตามงาน"</H5>
+            <h6><a href="https://line.me/ti/p/p6MFt4c9D9" target="_blank">ติดต่อผู้พัฒนา</a></span></H6>
+          </div>
+
+
+        </div>
+      </div>
+      <div id="page-content-wrapper">
+        <nav class="navbar navbar-expand-lg navbar-light bg-transparent py-2 px-4">
+          <div class="container-fluid">
+            <div class="d-flex align-items-center">
+              <i class="fas fa-align-left primary-text fs-2 me-3" id="menu-toggle"></i>
+              <div class="fs-4 m-0"><h3>Soc App ระบบติดตาม Soc ที่เกิดขึ้น</h3></div>
+            </div>
+            <form class="d-flex ms-auto my-3 my-lg-0">
+              <div class="input-group" onclick="p1()">
+                <input class="form-control"type="search" id="id"  aria-label="Search"
+            placeholder="ค้นหาไอดี อัพเดทสถานะ" list="list" >
+                <datalist id="list"></datalist>
+                <button type="button" class="btn btn-primary text-white" id="find" ><i class="fas fa-search"></i> ค้นหา</button>
+                <button class="btn btn-primary text-white" type="button" id="find2" disabled style="display:none">
+  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true" ></span></button>
+              </div>
+            </form>
+          </div>
+        </nav>
+        <!-- Content ส่วนที่แสดงรายการ nabar ด้านบน -->
+        <div class="container-fluid px-4">
+          <div class="row g-1 my-2">
+            <div class="col-md-3">
+              <div class="p-3 bg-warning shadow-sm d-flex justify-content-around align-items-center rounded">
+                <div>
+                  <p class="fs-5" style="color:white">รายการทั้งหมด</p>
+                  <div class="btn btn-dark position-relative" onclick="p1()">
+                    <span class="position-absolute top-0 start translate-middle badge rounded-pill bg-success">
+    <span id="all"></span>
+                    <span class="visually-hidden">unread messages</span>
+                    </span>
+                  </div>
+                </div>
+                <i class="fas fa-file-alt fs-1 primary-text border rounded-full secondary-bg p-3"></i>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="p-3 bg-danger shadow-sm d-flex justify-content-around align-items-center rounded">
+                <div>
+                  <p class="fs-5" style="color:white">ดำเนินการแล้ว</p>
+                  <div class="btn btn-dark position-relative" onclick="p2()">
+                    <span class="position-absolute top-0 start translate-middle badge rounded-pill bg-success">
+    <span id="success"></span>
+                    <span class="visually-hidden">unread messages</span>
+                    </span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-pen-to-square fs-1 primary-text border rounded-full secondary-bg p-3"></i>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="p-3 bg-info shadow-sm d-flex justify-content-around align-items-center rounded">
+                <div>
+                  <p class="fs-5" style="color:white"> รอดำเนินการ</p>
+                  <div class="btn btn-dark position-relative" onclick="p3()">
+                    <span class="position-absolute top-0 start translate-middle badge rounded-pill bg-primary">
+     <span id="wait"></span>
+                    <span class="visually-hidden">unread messages</span>
+                    </span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-chart-simple fs-1 primary-text border rounded-full secondary-bg p-3"></i>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <div class="p-3 bg-success shadow-sm d-flex justify-content-around align-items-center rounded">
+                <div>
+                  <p class="fs-5" style="color:white"> รอรับงาน</p>
+                  <div class="btn btn-dark position-relative" onclick="p3()">
+                    <span class="position-absolute top-0 start translate-middle badge rounded-pill bg-warning">
+     <span id="wait2"></span>
+                    <span class="visually-hidden">unread messages</span>
+                    </span>
+                  </div>
+                </div>
+                <i class="fa-solid fa-list-ul fs-1 primary-text border rounded-full secondary-bg p-3"></i>
+              </div>
+            </div>
+
+            <!--Content-->
+            <main class="mt-1 pt-1">
+              <div class="container-fluid">
+                <div class="row">
+                  <div class="col-md-12">
+                    <h5><i class="fa-solid fa-check-to-slot"></i> รายการ</h5>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-12" id="home">
+                    <div class="card h-100">
+                      <div class="card-header bg-primary text-white">
+                        <span><i class="fa-solid fa-caret-right"></i> การเข้าใช้งานระบบ</span>
+                      </div>
+                      <div class="card-body">
+                        <?!= HtmlService.createHtmlOutputFromFile('home').getContent() ?>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-12" id="p1" style="display:none">
+                    <div class="card h-100">
+                      <div class="card-header bg-primary text-white">
+                        <span><i class="fa-solid fa-caret-right"></i> รายการทั้งหมด</span>
+                      </div>
+                      <div class="card-body">
+                        <table id="data-table" class="display responsive nowrap" style="width:100%"></table>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12" id="p2" style="display:none">
+                    <div class="card h-100">
+                      <div class="card-header  bg-primary text-white">
+                        <span><i class="fa-solid fa-caret-right "></i> ดำเนินการแล้ว</span>
+                      </div>
+                      <div class="card-body">
+                        <!--ดำเนินการแล้ว-->
+                        <table id="data-table2" class="display responsive nowrap" style="width:100%"></table>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-12" id="p3" style="display:none">
+                    <div class="card h-100">
+                      <div class="card-header bg-danger text-white">
+                        <span><i class="fa-solid fa-caret-right"></i> รอซ่อม</span>
+                      </div>
+                      <div class="card-body">
+                        <!--รอซ่อม-->
+                        <table id="data-table3" class="display responsive nowrap" style="width:100%"></table>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-12" id="p4" style="display:none">
+                    <div class="card h-100">
+                      <div class="card-header bg-danger text-white">
+                        <span><i class="fa-solid fa-caret-right"></i> โทรศัพท์มือถือบุคลากร</span>
+                      </div>
+                      <div class="card-body">
+                        <!--หมายเลขโทรศัพท์-->
+                        <table id="data-table4" class="display responsive nowrap" style="width:100%"></table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!--Footer -->
+                <footer class="text-muted text-center">
+                  <div class="container">
+                    <span style="font-size:12px">พัฒนาโดย วรวิทย์ ศรีรักษา <a href="https://line.me/ti/p/p6MFt4c9D9" target="_blank">ติดต่อผู้พัฒนา</a></span>
+                  </div>
+                </footer>
+
+              </div>
+            </main>
+
+            <!--Modal แบบฟอร์มและแสดงตาราง-->
+            <!-- Button trigger modal -->
+            <button type="button" id="btnmodal" class="btn btn-warning" data-bs-toggle="modal" data-bs-target="#staticBackdrop" style="display:none">
+  btnmodal
+</button>
+
+            <!-- Modal -->
+            <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+              aria-labelledby="staticBackdropLabel" aria-hidden="true">
+              <div class="modal-dialog">
+                <div class="modal-content">
+                  <div class="modal-header text-center">
+                    <h5 class="modal-title me-2" id="staticBackdropLabel">แบบฟอร์มแจ้งซ่อม </h5>
+                    <button type="button" id="btnclose" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                  </div>
+                  <div class="modal-body">
+                    <?!= HtmlService.createHtmlOutputFromFile('form').getContent() ?>
+                    <table id="tb2" class="table table-bordered table-responsive nowrap" style="width:100%"></table>
+                    <table id="tb" class="table table-bordered table-responsive nowrap" style="width:100%"></table>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+
+            <!--Modal แสดงตารางและพิมพ์-->
+<button type="button" id="btnmodalprint" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalprint" style="display:none">
+  btnmodal
+</button>
+   <!-- Modal -->
+  <div class="modal fade" id="modalprint" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+    aria-labelledby="staticBackdropLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header text-center">
+          <h5 class="modal-title me-2" id="staticBackdropLabel">แบบฟอร์มแจ้งซ่อม </h5>
+          <button onclick="window.print();" id="btnprint"  class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-print"></i> พิมพ์</button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body container-fluid print-container">
+            <table id="tb3" class="table table-bordered" style="width:100%"></table>
+        </div>
+      </div>
+    </div>
+ </div>
+            <!--End Content-->
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!--Modal แสดงติดต่อไลน์ฉุกเฉิน-->
+<div class="modal fade" id="myModal">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">ติดต่อไลน์ฉุกเฉินทีมซ่อมบำรุง</h4>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <form class="form" onsubmit="saveform(this)" action="xxx" method="post" id="myform2">
+          <div class="form-group">
+            <label for="inputName"><i class="fa fa-id-badge" style="font-size:20px"></i> ชื่อ-นามสกุล</label>
+            <input type="text" class="form-control" id="inputName" name="Name" required>
+          </div>
+          <div class="form-group">
+            <label for="inputMessage"><i class="fa fa-envelope-o" style="font-size:20px"></i> Emailหรือเบอร์โทร (เพื่อติดต่อกลับ)</label>
+            <input type="text" class="form-control" id="inputMessage"  name="Email" required>
+          </div>
+          <div class="form-group">
+            <label for="inputMessage"><i class="fa fa-drivers-license-o" style="font-size:20px"></i> ข้อความประสงค์จะติดต่อ</label>
+            <textarea class="form-control" id="inputMessage" rows="8" name="Message" required></textarea>
+          </div></br>
+          <input type="submit" class="btn btn-primary" value="ส่งข้อความ">
+           <button type="button" class="btn btn-danger" data-bs-dismiss="modal">Close</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <!-- โชว์ตัวเลขจำนวนการแจ้งซ่อม/รอซ่อม-->
+  <script>
+    document.addEventListener('DOMContentLoaded',function(){
+
+   setInterval(function(){
+     let all = document.getElementById('all');
+     let wait = document.getElementById('wait');
+     let wait2 = document.getElementById('wait2');
+     let success = document.getElementById('success');
+
+     google.script.run.withSuccessHandler(data=>{
+           wait.innerHTML = data[0]
+           wait2.innerHTML = data[0]
+           success.innerHTML = data[2]
+           all.innerHTML = data[3]
+      })
+     .setAuto()
+   },1500)
+ })
+  </script>
+
+  <script>
+    //เมนูสลับหน้า พร้อมรหัสล๊อกแบบ SweetAlert    
+    function home(){  
+          document.getElementById('home').style.display="block";
+          document.getElementById('p1').style.display="none";
+          document.getElementById('p2').style.display="none";
+          document.getElementById('p3').style.display="none";
+          document.getElementById('p4').style.display="none";
+          document.getElementById('p5').style.display="none";
+          // google.script.run.withSuccessHandler(showData).getData();
+  }
+
+  function p1(){
+          document.getElementById('p1').style.display="block";
+          document.getElementById('p2').style.display="none";
+          document.getElementById('p3').style.display="none";
+          document.getElementById('p4').style.display="none";
+          document.getElementById('home').style.display="none";
+          google.script.run.withSuccessHandler(showData).getData();
+   }
+  function p2(){
+          document.getElementById('p1').style.display="none";
+          document.getElementById('p2').style.display="block";
+          document.getElementById('p3').style.display="none";
+          document.getElementById('p4').style.display="none";
+          document.getElementById('home').style.display="none";
+          google.script.run.withSuccessHandler(showData).getData();
+   }
+  function p3(){
+          document.getElementById('p1').style.display="none";
+          document.getElementById('p2').style.display="none";
+          document.getElementById('p3').style.display="block";
+          document.getElementById('p4').style.display="none";
+          document.getElementById('home').style.display="none";
+          google.script.run.withSuccessHandler(showData).getData();
+   }
+  function p4(){
+          document.getElementById('p1').style.display="none";
+          document.getElementById('p2').style.display="none";
+          document.getElementById('p3').style.display="none";
+          document.getElementById('p4').style.display="block";
+          document.getElementById('home').style.display="none";
+          google.script.run.withSuccessHandler(showData).getData();
+   }
+
+// -----------------------------------------------------------------------------
+
+// (กรณีต้องการสร้างรหัสผ่านให้เปิด ใช้ตัวนี้ ตั้งแต่ p2 - p4)
+
+//   async function p2(){
+// const { value: password } = await Swal.fire({
+//   title: 'กรุณากรอกรหัสผ่าน',
+//   input: 'password',
+//   position: 'top',
+//   inputPlaceholder: 'พิมพ์รหัสผ่าน',
+//   inputAttributes: {
+//     maxlength: 10,
+//     autocapitalize: 'off',
+//     autocorrect: 'off'
+//   }
+// })
+// if (password==="1234") {
+//        document.getElementById('p2').style.display="block";
+//           document.getElementById('p1').style.display="none";
+//           document.getElementById('p3').style.display="none";
+//           document.getElementById('p4').style.display="none";
+//           document.getElementById('home').style.display="none";
+//           google.script.run.withSuccessHandler(showData2).getData2();
+//       }else{
+//         Swal.fire({
+//         position: 'top',
+//         icon: 'error',
+//         title: 'รหัสผ่านผิด!!',
+//         showConfirmButton: false,
+//         timer: 1500
+//       })
+//       }
+//    }
+
+//   async function p3(){
+// const { value: password } = await Swal.fire({
+//   title: 'กรุณากรอกรหัสผ่าน',
+//   input: 'password',
+//   position: 'top',
+//   inputPlaceholder: 'พิมพ์รหัสผ่าน',
+//   inputAttributes: {
+//     maxlength: 10,
+//     autocapitalize: 'off',
+//     autocorrect: 'off'
+//   }
+// })
+// if (password==="123456") {
+//           document.getElementById('p3').style.display="block";
+//           document.getElementById('p1').style.display="none";
+//           document.getElementById('p2').style.display="none";
+//           document.getElementById('p4').style.display="none";
+//           document.getElementById('home').style.display="none";
+//           google.script.run.withSuccessHandler(showData3).getData3();
+//       }else{
+//         Swal.fire({
+//         position: 'top',
+//         icon: 'error',
+//         title: 'รหัสผ่านผิด!!',
+//         showConfirmButton: false,
+//         timer: 1500
+//       })
+//       }
+//    }
+
+//   async function p4(){
+// const { value: password } = await Swal.fire({
+//   title: 'กรุณากรอกรหัสผ่าน',
+//   input: 'password',
+//   position: 'top',
+//   inputPlaceholder: 'พิมพ์รหัสผ่าน',
+//   inputAttributes: {
+//     maxlength: 10,
+//     autocapitalize: 'off',
+//     autocorrect: 'off'
+//   }
+// })
+// if (password==="123456") {
+//           document.getElementById('p4').style.display="block";
+//           document.getElementById('p1').style.display="none";
+//           document.getElementById('p2').style.display="none";
+//           document.getElementById('p3').style.display="none";
+//           document.getElementById('home').style.display="none";
+//           google.script.run.withSuccessHandler(showData4).getData4();
+//       }else{
+//         Swal.fire({
+//         position: 'top',
+//         icon: 'error',
+//         title: 'รหัสผ่านผิด!!',
+//         showConfirmButton: false,
+//         timer: 1500
+//       })
+//       }
+//    }
+
+
+// ---------------------------------------------------------------------------
+
+   //คำสั่งเปิดแบบฟอร์มและเคลียร์ค่าต่างๆ
+         function form(){
+          document.getElementById("btnmodal").click()
+          document.getElementById("add").style.display="block"; 
+          document.getElementById("myForm").style.display="block";   
+          document.getElementById("colfile").style.display="block";  
+          document.getElementById("colstatus").style.display="none";  
+          document.getElementById("update").style.display="none";  
+          document.getElementById('tb').innerHTML = ""
+          document.getElementById('tb2').innerHTML = ""     
+          document.getElementById('tb3').innerHTML = ""
+          document.getElementById("img").style.display="none";  
+          document.getElementById('myForm').reset()
+          openinput() 
+  }
+  </script>
+
+
+<!-- // สคริปย่อขยายเมนูบา -->
+  <script>
+    window.onload = ()=>{ 
+    setFooter() 
+    }
+    var el = document.getElementById("wrapper");
+        var toggleButton = document.getElementById("menu-toggle");
+
+        toggleButton.onclick = function () {
+            el.classList.toggle("toggled");
+        };
+  function loadingStart(){
+    $('#loading').removeClass('invisible');
+  }
+  function loadingEnd(){
+    $('#loading').addClass('invisible');   
+  }
+  </script>
+
+<!-- // สคริปแสดง Toast ยินดีต้อนรับเข้าเว็บไซต์ -->
+<script>
+const Toast = Swal.mixin({
+  toast: true,
+  position: 'top-end',
+  showConfirmButton: false,
+  timer: 3000,
+  timerProgressBar: true,
+  didOpen: (toast) => {
+    toast.addEventListener('mouseenter', Swal.stopTimer)
+    toast.addEventListener('mouseleave', Swal.resumeTimer)
+  }
+})
+Toast.fire({
+  icon: 'success',
+  title: 'ยินดีต้อนรับระบบติดตามงาน'
+})
+</script>
+
+<!-- // สคริปอ้างอิงเนม / บันทึกฟอร์มติดต่อไลน์ฉุกเฉิน -->
+<script> 
+function saveform(objForm){
+     event.preventDefault()
+google.script.run.savedata(objForm)
+document.getElementById("myform2").reset()
+// $('#myModal').modal('hide');
+  Swal.fire({
+  position: 'center',
+  icon: 'success',
+  title: 'จัดส่งข้อความถึงทีมซ่อมบำรุงแล้ว',
+  showConfirmButton: false,
+  timer: 1900
+})
+}
+</script>
+
+
+<!--------------------------------- ShowTime  -------------------------->
+      <script>
+        function showTime(){
+    var date = new Date();
+    var h = date.getHours(); // 0 - 23
+    var m = date.getMinutes(); // 0 - 59
+    var s = date.getSeconds(); // 0 - 59
+    var session = "น.";
+    
+    if(h == 0){
+        h = 24;
+    }
+    
+    if(h > 24){
+        h = h - 24;
+        session = "น.";
+    }
+    
+    h = (h < 10) ? "0" + h : h;
+    m = (m < 10) ? "0" + m : m;
+    s = (s < 10) ? "0" + s : s;
+    
+    var time = h + ":" + m + ":" + s + " " + session;
+    document.getElementById("MyClockDisplay").innerText = time;
+    document.getElementById("MyClockDisplay").textContent = time;
+    
+    setTimeout(showTime, 1000);
+    
+}
+
+showTime();
+
+      </script>
+
+<?!= HtmlService.createHtmlOutputFromFile('js').getContent() ?>
+  <script src="//cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+  <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.10.2/dist/umd/popper.min.js"
+    integrity="sha384-7+zCNj/IqJ95wo16oMtfsKbZ9ccEh31eOz1HGyDuCQ6wgnyJNSYdrPa03rtR1zdB" crossorigin="anonymous">
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.min.js"
+    integrity="sha384-QJHtvGhmr9XOIpI6YVutG+2QOK9T+ZnN4kzFN1RtK3zEFEIsxhlmWl5/YESvpZ13" crossorigin="anonymous">
+  </script>
+
+
+</body>
+
+</html>

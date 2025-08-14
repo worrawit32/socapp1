@@ -1,0 +1,51 @@
+﻿  <script>
+  google.script.run.withSuccessHandler(showData4).getData4();
+
+  function showData4(dataArray){
+    $(document).ready(function(){
+ 
+   $('#data-table4').DataTable({
+        
+        // ข้อมูล
+        data: dataArray.slice(1),
+      
+        // หัวคอลัมภ์
+        columns: [
+          { title: "ที่"},
+          { title: "ชื่อ"},         
+          { title: "หมายเลขภายใน"},
+          { title: "หมายเลขมือถือ"}, 
+          { title: "แผนก(หน่วย)"}, 
+          { title: "อีเมล์"},
+          ],
+        // กำหนดเมนูแสดงจำนวนแถว
+      lengthMenu: [
+          [7, 10, 25, 50, 100, -1 ],
+          ['7', '10', '25', '50','100', 'ทั้งหมด' ]
+      ],
+
+      // การจัดเรียงลำดับของข้อมูลในคอลัมภ์ asc = น้อยไปหามาก desc = มากไปหาน้อย
+      order: [[0, "desc"]],
+      destroy: true,
+//ภาษาไทย
+      language: {
+      sProcessing: "กำลังดำเนินการ...",
+      sLengthMenu: "_MENU_ ",
+      sZeroRecords: "ไม่พบข้อมูล",
+      sInfo: '<i class="fas fa-angle-double-left"></i> _START_ ถึง _END_ จาก _TOTAL_ <i class="fas fa-angle-double-right"></i>',
+      sInfoEmpty: "แสดง 0 ถึง 0 จาก 0 แถว",
+      sInfoFiltered: "(กรองข้อมูล _MAX_ ทุกแถว)",
+      sInfoPostFix: "",
+      sSearch: '<i class="fas fa-search" fa-2x></i> ค้นหา:',
+      sUrl: "",
+      oPaginate: {
+        sFirst: "หน้าแรก",
+        sPrevious: '<i class="fas fa-chevron-left fa-lg" ></i>',
+        sNext: '<i class="fas fa-chevron-right fa-lg"></i>',
+        sLast: "หน้าสุดท้าย"
+        }, 
+       },
+      });   
+    });
+   }
+</script>

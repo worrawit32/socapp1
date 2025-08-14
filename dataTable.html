@@ -1,0 +1,224 @@
+﻿<script>
+  google.script.run.withSuccessHandler(showData).getData();
+
+  function showData(dataArray){
+    $(document).ready(function(){
+ 
+   $('#data-table').DataTable({
+        
+        // ข้อมูล
+        data: dataArray.slice(1),
+      
+        // หัวคอลัมภ์
+        columns: [
+          { title: "ไอดี","width": "5%","className": "dt-center", "targets": "_all"},
+          { title: "ชื่อผู้แจ้ง"},
+          { title: "สถานะ"}, 
+          { title: "รายการ"},
+          { title: "รายละเอียด"}, 
+          { title: "อีเมล์"}, 
+          { title: "เบอร์โทร"},
+          { title: "วันที่แจ้ง"}, 
+           { title: 'ภาพก่อนซ่อม',
+          render: function (data, type) {   
+            if (type === "display") {
+            if(data != ''){ 
+               data = '<a href="'+data+'" target="_blank"><img src="'+data+'" width="35px" style="border-radius: 3px;"></a>'
+             }
+           }
+            return data;
+            },
+          }, 
+           { title: "วันที่ซ่อมเสร็จ"}, 
+           { title: 'ภาพหลังซ่อม',
+          render: function (data, type) {   
+            if (type === "display") {
+            if(data != ''){ 
+               data = '<a href="'+data+'" target="_blank"><img src="'+data+'" width="35px" style="border-radius: 3px;"></a>'
+             }
+           }
+            return data;
+            },
+          }, 
+          { title: "รายงาน"}, 
+          ],
+        
+        columnDefs:[{
+          targets: [1,2,11],
+          className: 'all',
+          },
+       ],
+
+//คำสั่งสร้างเงื่อนไขในการพิมพ์ เมื่อสถานะรอซ่อมยังไม่แสดงปุ่มพิมพ์ 
+ rowCallback: function(row, data, index,type){
+    if(data[2]== 'ดำเนินการแล้ว'){
+        $(row).find('td:eq(2)').html('<span class="text-primary" style="font-size:.75rem" ><i class="fa-solid fa-circle-check"></i> ดำเนินการแล้ว</span>');
+    }
+    if(data[2].toUpperCase() == 'รอซ่อม'){
+      $(row).find('td:eq(2)').html('<button class="btn btn-warning btn-xs" onclick="updatestatus(this);"><i class="fa-solid fa-circle-info"></i> รอซ่อม</button>');
+    }
+     if(data[2]== "รอซ่อม"){
+      $(row).find('td:eq(11)').html('<span style="color:#d3cfcf" class="btn-xs"><i class="fa-solid fa-print"></i></span>');
+     }
+     if(data[2]== "ดำเนินการแล้ว"){
+     $(row).find('td:eq(11)').html('<button class="btn btn-warning btn-xs" onclick="creatPdf(this);"><i class="fa-solid fa-print"></i></button>');
+    }
+  },
+ 
+        // กำหนดเมนูแสดงจำนวนแถว
+      lengthMenu: [
+          [5, 10, 25, 50, 100, -1 ],
+          ['5', '10', '25', '50','100', 'ทั้งหมด' ]
+      ],
+
+      // การจัดเรียงลำดับในคอลัมภ์ asc = น้อยไปหามาก desc = มากไปหาน้อย
+      order: [[0, "desc"]],
+      destroy: true,
+
+//ภาษาไทย
+      language: {
+      sProcessing: "กำลังดำเนินการ...",
+      sLengthMenu: "_MENU_ ",
+      sZeroRecords: "ไม่พบข้อมูล",
+      sInfo: '<i class="fas fa-angle-double-left"></i> _START_ ถึง _END_ จาก _TOTAL_ <i class="fas fa-angle-double-right"></i>',
+      sInfoEmpty: "แสดง 0 ถึง 0 จาก 0 แถว",
+      sInfoFiltered: "(กรองข้อมูล _MAX_ ทุกแถว)",
+      sInfoPostFix: "",
+      sSearch: '<i class="fas fa-search" fa-2x></i> ค้นหา:',
+      sUrl: "",
+      oPaginate: {
+        sFirst: "หน้าแรก",
+        sPrevious: '<i class="fas fa-chevron-left fa-lg" ></i>',
+        sNext: '<i class="fas fa-chevron-right fa-lg"></i>',
+        sLast: "หน้าสุดท้าย"
+      }, 
+    },
+
+      });
+    
+    });
+  }
+</script>
+<script>
+  //ฟังชั่นแก้ไขสถานะเมื่อกดปุ่มรอซ่อม
+function updatestatus(el){
+     var record = el.parentNode.parentNode.cells[0].innerHTML; 
+      pw()
+       async function pw(){   
+        const { value: password } = await Swal.fire({
+        title: 'กรอกรหัสผ่าน | เฉพาะผู้รับผิดชอบ ',
+        input: 'password',
+        inputPlaceholder: 'กรอกรหัสผ่าน',
+        confirmButtonColor: '#0d6efd',
+        confirmButtonText: 'ตกลง',
+        inputAttributes: {
+          maxlength: 10,
+          autocapitalize: 'off',
+          autocorrect: 'off'
+       }
+      })
+
+if (password==="adminkk2") {
+  
+    document.getElementById("loading").classList.remove('invisible'); //ตัวโหลดเพื่อรอแบบฟอร์มแสดง
+    document.getElementById("colfile").style.display="none"; //ปิดชุดแสดงไฟลฺแนบ
+    document.getElementById('colfile2').style.display="block";  //เปิดชุดไฟล์แนบ
+    document.getElementById("img").style.display="none";  //ปิดภาพแสดงตอนแนบไฟล์
+    disabledinput()
+    google.script.run.withSuccessHandler(editForm).findRecord(record); 
+  }else{
+     Swal.fire({
+            position: 'top',
+            icon: 'error',
+            title: 'รหัสไม่ถูกต้อง',
+            showConfirmButton: false,
+            timer: 1500
+          }) 
+  }
+}}
+
+  //แสดงข้อมูลเพื่อแก้ไข
+  function editForm(output){
+      document.getElementById("loading").classList.add('invisible');  //ปิดตัวโหลด
+      document.getElementById('btnmodal').click();  //เปิดModal
+      document.getElementById('tb3').innerHTML=""; //แสดงตารางว่าง
+      document.getElementById('tb').innerHTML="";  //แสดงตารางว่าง
+      document.getElementById('tb2').innerHTML=""; //แสดงตารางว่าง
+      document.getElementById("myForm").style.display="block";  //เปิดแบบฟอร์ม
+      document.getElementById('add').style.display="none"; //ปิดปุ่มบันทึก
+      document.getElementById('update').style.display="block";  //เปิดปุ่มแก้ไข
+      document.getElementById('colstatus').style.display="block";   //เปิดชุดสถานะ   
+      showrecord(output)  
+  }
+
+//ฟังชั่นแสดงตัวอย่างพิมพ์ 
+  function creatPdf(el){
+    var record = el.parentNode.parentNode.cells[0].innerHTML; 
+    document.getElementById("loading").classList.remove('invisible');
+    document.getElementById('tb').innerHTML=""
+    document.getElementById('tb2').innerHTML=""
+    document.getElementById("myForm").style.display="none";
+    google.script.run.withSuccessHandler(formData).findRecord(record);
+  }
+
+//แสดงข้อมูลก่อนพิมพ์
+function formData(output){
+    document.getElementById('btnmodalprint').click(); 
+    document.getElementById("loading").classList.add('invisible');
+    document.getElementById('tb3').innerHTML =           
+           `<table border = '1'> 
+            <thead class="bg-primary text-white">
+            <tr>
+            <th colspan="2"><center><i class="bi bi-person-circle"></i> รายงานแจ้งซ่อม</center></th>
+            </tr>
+            </thead> 
+            <tbody>
+            <tr>
+            <th scope='col'>ชื่อผู้แจ้ง</th>            
+            <td scope='col'>${output.data[1]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายการ</th>            
+            <td scope='col'>${output.data[3]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายละเอียด</th>            
+            <td scope='col'>${output.data[4]}</td>
+            <tr/>
+            <tr>                              
+            <th scope='col'>อีเมล์</th>
+            <td scope='col'>${output.data[5]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>เบอร์โทร</th>
+            <td scope='col'>${output.data[6]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>วันที่แจ้งซ่อม</th>
+            <td scope='col'>${output.data[7]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>สถานะ</th>
+            <td style="color:red">${output.data[2]}</td>
+            </tr>
+            <tr>  
+            <th scope='col'>ภาพก่อนซ่อม</th>                   
+  <td  style="text-align: center;"><a href="${output.data[8]}" target="_blank"><img  src=${output.data[8]} width="100" style="border-radius: 5px;"></a></td>
+            </tr>
+             <tr>                              
+            <th scope='col'>วันที่ซ่อมเสร็จ</th>
+            <td scope='col'>${output.data[9]}</td>
+            </tr>
+             <tr>   
+             <th scope='col'>ภาพหลังซ่อม</th>                  
+  <td  style="text-align: center;"><a href="${output.data[10]}" target="_blank"><img  src=${output.data[10]} width="100" style="border-radius: 5px;"></a></td>
+            </tr>
+            </tbody>
+            </table>`
+           }
+</script>
+<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.2.9/js/dataTables.responsive.min.js"></script>
+
+

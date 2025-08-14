@@ -1,0 +1,397 @@
+﻿<script>
+      document.getElementById('find').addEventListener('click',find) ;  
+      document.getElementById('update').addEventListener('click',update)  ; 
+
+  //คำสั่งบันทึกข้อมูล
+      function submitForm(obj){
+        event.preventDefault()
+        document.getElementById('add').style.display="none";
+        document.getElementById('add2').style.display="block";
+          if(document.getElementById("file").value==""){
+          Swal.fire({
+              position: 'top',
+              icon: 'error',
+              title: 'กรุณาแนบภาพ',
+              showConfirmButton: false,
+              timer: 1500
+            })
+        document.getElementById('add2').style.display="none";
+        document.getElementById('add').style.display="block";
+            }else{
+        google.script.run.withSuccessHandler(addSuccess).addRecord(obj)
+        }
+      }  
+
+   //คำสั่งเมื่อบันทึกสำเร็จ
+      function addSuccess(output){
+       if(output.result == true){
+          document.getElementById('myForm').reset()  
+          google.script.run.withSuccessHandler(showData).getData();
+             Swal.fire({
+            position: 'top',
+            icon: 'success',
+            title: 'บันทึกเรียบร้อย',
+            showClass: {
+    popup: 'animate__animated animate__fadeInDown'
+  },
+  hideClass: {
+    popup: 'animate__animated animate__fadeOutUp'
+  },
+            showConfirmButton: false,
+            timer: 1500
+          }) 
+           document.getElementById('add').style.display="block"; //ปุ่มบันทึกข้อมูล
+           document.getElementById('add2').style.display="none";  //ปุ่ม spinner บันทึกข้อมูล 
+           document.getElementById('myForm').style.display="none"; //สั่งปิดฟอร์มเพื่อแสดงตาราง
+           document.getElementById('tb2').innerHTML=""   //ตารางที่ 2 ค่าว่าง
+           getDropdown()    //สั่งให้ดรอปดาวน์เลือกสถานะทำงาน
+
+          //แสดงตารางข้อมูล
+            document.getElementById('tb').innerHTML = 
+            `<table border = '1'> 
+            <thead class="bg-primary text-white">
+            <tr>
+            <th scope="col" colspan="12"><center><i class="bi bi-person-circle"></i> รายละเอียด</center></th>
+            </tr>
+            </thead> 
+            <tr>
+            <th scope='col'>ไอดี</th>
+            <td scope='col'>${output.data[0]}</td>
+            </tr>
+            <tr>
+            <th scope='col'>ชื่อผู้แจ้ง</th>            
+            <td scope='col'>${output.data[1]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายการ</th>            
+            <td scope='col'>${output.data[3]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายละเอียด</th>            
+            <td scope='col'>${output.data[4]}</td>
+            <tr/>
+            <tr>                              
+            <th scope='col'>อีเมล์</th>
+            <td scope='col'>${output.data[5]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>เบอร์โทร</th>
+            <td scope='col'>${output.data[6]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>วันที่</th>
+            <td scope='col'>${output.data[7]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>สถานะ</th>
+            <td style="color:blue">${output.data[2]}</td>
+            </tr>
+            <tr>                     
+            <td style="width:100%; text-align: center;" rowspan="5" colspan="2"><a href="${output.data[8]}" target="_blank"><img src=${output.data[8]} width="200" style="border-radius: 5px;"></a></td>
+            </tr>`   
+           }else{
+         Swal.fire({
+            position: 'top',
+            icon: 'error',
+            title: 'ไอดีซ้ำ',
+            showConfirmButton: false,
+            showClass: {
+    popup: 'animate__animated animate__fadeInDown'
+  },
+  hideClass: {
+    popup: 'animate__animated animate__fadeOutUp'
+  },
+            timer: 1500
+          }) 
+           document.getElementById('add').style.display="block";
+           document.getElementById('add2').style.display="none";    
+       }
+      }
+
+   //คำสั่งค้นหาข้อมูลเพื่อแก้ไข
+      function find(){
+        event.preventDefault()
+        document.getElementById('find').style.display="none" //ปุ่มค้นหา
+        document.getElementById('find2').style.display="block" //ปุ่ม spinner ค้นหา
+         if(document.getElementById('id').value == "" ){  //เงื่อนไขถ้า id ว่างจะแสดง error
+         Swal.fire({
+            position: 'top',
+            icon: 'error',
+            title: 'กรุณาพิมพ์ไอดี',
+            showClass: {
+    popup: 'animate__animated animate__fadeInDown'
+  },
+  hideClass: {
+    popup: 'animate__animated animate__fadeOutUp'
+  },
+            showConfirmButton: false,
+            timer: 1500
+          }) 
+        document.getElementById('find2').style.display="none"
+        document.getElementById('find').style.display="block"
+
+           }else{
+        var record = document.getElementById('id').value
+        google.script.run.withSuccessHandler(findSuccess).findRecord(record)  //ส่งค่าไป gs เพื่อค้นหา
+      }
+}
+       //คำสั่งเมื่อค้นหาสำเร็จ
+     function findSuccess(output){
+       if(output.result == true){
+
+         //สร้างเงื่อนไขถ้าสถานะดำเนินการแล้วให้ sweetalert แจ้ง
+          if(output.data[2] ==="ดำเนินการแล้ว"){
+        Swal.fire({
+            position:'top',
+            html: '<div><h3 style="color:red">สถานะดำเนินการแล้ว</h3><h4 style="color:blue">คุณต้องการดำเนินการอีกหรือไม่</h4></div>',
+            icon: 'warning',
+            showCancelButton: true,
+            allowOutsideClick: false,
+            confirmButtonColor: '#0d6efd',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'ไม่ต้องการ',
+            cancelButtonText:  'ต้องการ',
+          }).then((result) => {
+            if (result.isConfirmed) {
+          document.getElementById('btnclose').click()
+            }else{
+          document.getElementById('btnmodal').click()
+            }
+           })
+            }else{
+          document.getElementById('btnmodal').click()
+            }
+       document.getElementById("btnprint").style.display="none";//ปิดปุ่มพิมพ์
+       document.getElementById('id').value = '' //สั่งให้ id ของช่องค้นหาเป็นค่าว่าง   
+       document.getElementById('add').style.display="none";  //ปิดปุ่มบันทึก  
+       document.getElementById('update').style.display="block";  //แสดงปุ่มอัพเดท
+       document.getElementById('find2').style.display="none";  //ปิดปุ่ม spinner ค้นหา
+       document.getElementById('find').style.display="block"; //เปิดปุ่มค้นหา
+       document.getElementById('img').style.display="none";  //ปิดภาพแสดงเมื่อแนบไฟล์
+       document.getElementById('tb').innerHTML="";   //ปิดตารางที่ 1
+       document.getElementById('tb2').innerHTML="";  //ปิดตารางที่ 2
+       document.getElementById('myForm').style.display="block"; //เปิดแสดงแบบฟอร์ม
+       document.getElementById('colfile').style.display="none";  //ปิดชุดไฟล์แนบ
+       document.getElementById('colfile2').style.display="block";  //เปิดชุดไฟล์แนบ
+       document.getElementById('colstatus').style.display="block"; //เปิดชุดสถานะ    
+       disabledinput() 
+       showrecord(output)       
+       }else{
+       document.getElementById('find2').style.display="none";  //ปิดปุ่ม spinner ค้นหา
+       document.getElementById('find').style.display="block"; //เปิดปุ่มค้นหา
+        Swal.fire({
+            position: 'top',
+            icon: 'error',
+            title: 'ไม่พบข้อมูล',
+            showClass: {
+    popup: 'animate__animated animate__fadeInDown'
+  },
+  hideClass: {
+    popup: 'animate__animated animate__fadeOutUp'
+  },
+            showConfirmButton: false,
+            timer: 1500
+          }) 
+          }
+         }
+
+      //ดึงข้อมูลมาแสดงในฟอร์ม
+      function showrecord(output){
+       document.getElementById('numid').value = output.data[0]   
+       document.getElementById('fname').value = output.data[1]
+       document.getElementById('status').value = output.data[2]
+       document.getElementById('subject').value = output.data[3]
+       document.getElementById('details').value = output.data[4]
+       document.getElementById('email').value = output.data[5]
+       document.getElementById('phone').value = output.data[6]
+       document.getElementById('date').value = output.data[7]
+       document.getElementById('pic').value = output.data[8]
+      }
+     //ปิดinput
+      function disabledinput(){
+       document.getElementById('numid').disabled = true   //ปิด input ไม่ให้ทำงาน
+       document.getElementById('fname').disabled = true
+       document.getElementById('status').disabled = false //เปิด input สถานะเพื่ออัพเดท
+       document.getElementById('subject').disabled = true
+       document.getElementById('details').disabled = true
+       document.getElementById('email').disabled = true
+       document.getElementById('phone').disabled = true
+      }
+       //เปิดinput
+      function openinput(){
+        document.getElementById('numid').disabled = false
+        document.getElementById('fname').disabled = false
+        document.getElementById('subject').disabled = false
+        document.getElementById('details').disabled = false
+        document.getElementById('email').disabled = false
+        document.getElementById('phone').disabled = false
+      }
+
+      var fileUploader = document.getElementById("file");
+      var fileUploader = document.getElementById("file2");
+     //คำสั่งแก้ไข
+      function update(){
+        event.preventDefault()
+        document.getElementById('update').style.display="none"; //ปุ่มแก้ไข
+        document.getElementById('update2').style.display="block"; //spinner แก้ไข
+         if(document.getElementById("file2").value==""){
+          Swal.fire({
+              position: 'top',
+              icon: 'error',
+              title: 'กรุณาแนบภาพหลังซ่อม',
+              showConfirmButton: false,
+              timer: 1500
+            })
+          document.getElementById('update').style.display="block";   //ปุ่มแก้ไข
+          document.getElementById('update2').style.display="none";   //spinner แก้ไข  
+        }else{
+ 
+        var obj = {} //สร้างออพเจคเพื่อส่งค่าไปแก้ไข
+        obj.numid = document.getElementById('numid').value
+        obj.fname = document.getElementById('fname').value
+        obj.status = document.getElementById('status').value
+        obj.subject = document.getElementById('subject').value
+        obj.details = document.getElementById('details').value
+        obj.email = document.getElementById('email').value
+        obj.phone = document.getElementById('phone').value
+        obj.date = document.getElementById('date').value
+        obj.pic = document.getElementById('pic').value
+        var file = fileUploader.files[0]; 
+        var reader = new FileReader(); //อ่านไฟล์เพื่อเตรียมแปลงข้อมูล
+        reader.readAsDataURL(file) //แปลงไฟล์เป็นแบบ Base64
+        reader.onload = function() {         
+        obj.imagedata = reader.result.split(',')[1];  //ดึงข้อมูลไฟล์เฉพาะส่วนที่เป็น Base64
+        obj.filename = file.name
+        obj.filetype = file.type
+        google.script.run.withSuccessHandler(updateSuccess).updateRecord(obj)//ส่งค่าไป gs แก้ไขข้อมูล
+        }
+       }
+      }
+       
+       //เมื่อแก้ไขข้อมูลสำเร็จ
+      function updateSuccess(data){
+          document.getElementById('myForm').reset() //รีเซทแบบฟอร์ม 
+          google.script.run.withSuccessHandler(showData).getData();  //สั่งตารางให้ทำงาน
+          google.script.run.withSuccessHandler(showData2).getData2(); //สั่งตารางที่ 2 ให้ทำงาน
+          document.getElementById('add').style.display="block";     //ปุ่มบันทึก
+          document.getElementById('update').style.display="none";   //ปุ่มแก้ไข
+          document.getElementById('update2').style.display="none";   //spinner แก้ไข
+          document.getElementById('img').style.display="none";       //แสดงภาพแนบไฟล์
+          document.getElementById('myForm').style.display="none";    //ปิดแบบฟอร์ม
+          document.getElementById('tb').innerHTML="";                //ปิดตารางที่ 1
+          document.getElementById('colfile2').style.display="none";  //แสดงชุดแนบไฟล์
+          document.getElementById('id').value = ''  
+          openinput() 
+         Swal.fire({
+            position: 'top',
+            icon: 'success',
+            title: 'บันทึกเรียบร้อย',
+            showClass: {
+    popup: 'animate__animated animate__fadeInDown'
+  },
+  hideClass: {
+    popup: 'animate__animated animate__fadeOutUp'
+  },
+            showConfirmButton: false,
+            timer: 1500
+          })
+           //แสดงตารางเมื่อแก้ไขสำเร็จ
+            document.getElementById('tb2').innerHTML =           
+           `<table border = '1'> 
+            <thead class="bg-primary text-white">
+            <tr>
+            <th scope="col" colspan="12"><center><i class="bi bi-person-circle"></i> รายละเอียด</center></th>
+            </tr>
+            </thead> 
+            <tr>
+            <th scope='col'>ไอดี</th>
+            <td scope='col'>${data[0]}</td>
+            </tr>
+            <tr>
+            <th scope='col'>ชื่อผู้แจ้ง</th>            
+            <td scope='col'>${data[1]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายการ</th>            
+            <td scope='col'>${data[3]}</td>
+            <tr/>
+            <tr>
+            <th scope='col'>รายละเอียด</th>            
+            <td scope='col'>${data[4]}</td>
+            <tr/>
+            <tr>                              
+            <th scope='col'>อีเมล์</th>
+            <td scope='col'>${data[5]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>เบอร์โทร</th>
+            <td scope='col'>${data[6]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>วันที่ซ่อมเสร็จ</th>
+            <td scope='col'>${data[9]}</td>
+            </tr>
+            <tr>                              
+            <th scope='col'>สถานะ</th>
+            <td style="color:red">${data[2]}</td>
+            </tr>
+            <tr>                     
+  <td style="width:100%; text-align: center;" rowspan="5" colspan="2"><a href="${data[10]}" target="_blank"><img  src=${data[10]} width="200" style="border-radius: 5px;"></a></td>
+            </tr>`
+          }
+</script>
+<script>
+  //ชุดแสดงภาพเมื่อแนบภาพ
+ document.addEventListener('DOMContentLoaded',(ev) =>{
+   let form = document.getElementById('myForm');
+   let input = document.getElementsByName('myFile')[0];
+   
+   input.addEventListener('change', (ev) =>{
+     console.dir( input.files[0]);
+     if(input.files[0].type.indexOf("image/") > -1){
+       let img = document.getElementById('img');
+       img.style.display ="block";
+       img.src = window.URL.createObjectURL(input.files[0]);
+     }
+   })
+ })
+</script>
+<script>
+  //ชุดแสดงภาพเมื่อแนบภาพ
+ document.addEventListener('DOMContentLoaded',(ev) =>{
+   let form = document.getElementById('myForm');
+   let input = document.getElementsByName('myFile2')[0];
+   
+   input.addEventListener('change', (ev) =>{
+     console.dir( input.files[0]);
+     if(input.files[0].type.indexOf("image/") > -1){
+       let img = document.getElementById('img2');
+       img.style.display ="block";
+       img.src = window.URL.createObjectURL(input.files[0]);
+     }
+   })
+ })
+</script>
+<script>
+  //dropdown เลือกไอดีเพื่อค้นหาแก้ไข ลบ ข้อมูล
+         $(document ).ready(function() {
+          getDropdown()
+        });
+      
+      function getDropdown(){     
+          google.script.run.withSuccessHandler(function(ar) 
+        {
+          var idSelect = document.getElementById("list");
+          
+          ar.forEach(function(item, index) 
+            {    
+              let option = document.createElement("option");
+              var id = item[0];
+              option.value = item[0];
+              option.text = item[0];
+              idSelect.appendChild(option);    
+            });
+
+          }).getDw();
+        }
+  </script>
